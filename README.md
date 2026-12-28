@@ -1,10 +1,14 @@
-# web-animations-typescript
+# Web Animations TypeScript — Sample CSS keyframes at any time
 
-Sample Web Animations and CSS keyframes at explicit times. A timeline starts at zero and advances only when you move it. The package runs in Node.js and accepts any target identity, including a string, an object or a DOM element.
+Sample Web Animations and CSS keyframes at explicit times. You control the clock from the first frame. Start at zero, jump to a specific time or advance in steps. The package runs in Node.js and accepts any target identity, including a string, an object or a DOM element.
 
-## Try it
+Node.js 20+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/web-animations-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
-Use Node.js 20 or newer. From the source checkout, run the following commands.
+<a id="try-it"></a>
+
+## Quick start
+
+Run the [beacon animation](examples/timeline.mjs) from the repository root.
 
 ```sh
 npm ci
@@ -12,7 +16,7 @@ npm test
 npm run demo
 ```
 
-The [demo](examples/timeline.mjs) prints the color, opacity and position of a beacon moving out and back over two seconds.
+The demo prints the beacon’s color, opacity and position every 250 ms. At one second the beacon reaches 160 px, then it travels back to its starting point.
 
 ```ts
 import { Timeline } from "web-animations-typescript"
@@ -78,9 +82,9 @@ Timing options include `delay`, `endDelay`, `duration`, `iterations` (including 
 
 ## Style values
 
-Samples use kebab-case property names and CSS strings. Supply a base style for missing endpoints. A sample context can resolve variables with `resolve(value, property)`, convert relative dimensions with `pixels(value, basis)`, and supply `width` and `height` for percentage translations.
+Samples use kebab-case property names and CSS strings. Supply a base style to fill in keyframe endpoints. A sample context can resolve variables with `resolve(value, property)`, convert relative dimensions with `pixels(value, basis)`, and supply `width` and `height` for percentage translations.
 
-The interpolator handles numbers, absolute lengths, percentages, angles, premultiplied sRGB colors and compatible lists of transform functions. It preserves mixed percentage and pixel lengths as CSS calculations. Mismatched 2D transforms use matrix decomposition. Other values switch discretely at the midpoint. The embedding renderer owns layout, painting and event delivery.
+The interpolator handles numbers, absolute lengths, percentages, angles, premultiplied sRGB colors and compatible lists of transform functions. It preserves mixed percentage and pixel lengths as CSS calculations. For 2D transforms with different function lists, the interpolator uses matrix decomposition. Other values switch discretely at the midpoint. The embedding renderer owns layout, painting and event delivery.
 
 ## Verification
 

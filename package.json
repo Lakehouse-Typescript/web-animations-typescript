@@ -2,6 +2,22 @@
   "name": "web-animations-typescript",
   "version": "0.1.0",
   "description": "Deterministic Web Animations timelines, CSS keyframes, easing and style interpolation for TypeScript.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lakehouse-Typescript/web-animations-typescript.git"
+  },
+  "homepage": "https://github.com/Lakehouse-Typescript/web-animations-typescript#readme",
+  "bugs": {
+    "url": "https://github.com/Lakehouse-Typescript/web-animations-typescript/issues"
+  },
+  "keywords": [
+    "web-animations",
+    "css",
+    "keyframes",
+    "easing",
+    "interpolation",
+    "typescript"
+  ],
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,
@@ -21,6 +37,7 @@
     "dist",
     "examples",
     "README.md",
+    "FEATURES.md",
     "LICENSE"
   ],
   "scripts": {
