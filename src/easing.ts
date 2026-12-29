@@ -39,37 +39,61 @@ function steps(n: number, kind = "end"): EasingFunction {
   }
 }
 const numeric = /^[+-]?(?:\d+|\d*\.\d+)(?:e[+-]?\d+)?$/i
+
+// Keep the two outer intervals for extrapolation. At a jump the last
+// coincident stop starts the next interval, including after a backward seek.
+export function interval(stops: readonly { offset: number }[], progress: number) {
+  let low = 0,
+    high = stops.length - 1
+  while (high - low > 1) {
+    const mid = (low + high) >>> 1
+    if (stops[mid].offset <= progress) low = mid
+    else high = mid
+  }
+  return low
+}
+
 function linear(source: string): EasingFunction {
-  const stops: { x: number; y: number }[] = []
+  const stops: { offset: number; value: number }[] = []
   let previous = -Infinity
   const parts = list.comma(source)
   for (const [index, part] of parts.entries()) {
-    const [value, ...positions] = list.space(part)
-    if (!numeric.test(value) || positions.length > 2) throw new TypeError("Invalid linear stop")
+    // The one or two percentages form a group on either side of the value.
+    const positions = list.space(part)
+    const value = positions[0]?.endsWith("%") ? positions.pop() : positions.shift()
+    if (!value || !numeric.test(value) || !Number.isFinite(Number(value)) || positions.length > 2)
+      throw new TypeError("Invalid linear stop")
     if (!positions.length) positions.push(index === 0 ? "0%" : index === parts.length - 1 ? "100%" : "")
     for (const position of positions) {
-      if (position && (!position.endsWith("%") || !numeric.test(position.slice(0, -1))))
+      if (
+        position &&
+        (!position.endsWith("%") ||
+          !numeric.test(position.slice(0, -1)) ||
+          !Number.isFinite(parseFloat(position)))
+      )
         throw new TypeError("Invalid linear stop position")
-      const x = position ? Math.max(previous, parseFloat(position) / 100) : NaN
-      if (Number.isFinite(x)) previous = x
-      stops.push({ x, y: Number(value) })
+      const offset = position ? Math.max(previous, parseFloat(position) / 100) : NaN
+      if (Number.isFinite(offset)) previous = offset
+      stops.push({ offset, value: Number(value) })
     }
   }
   if (stops.length < 2) throw new TypeError("Expected at least two linear stops")
   let left = 0
   for (let right = 1; right < stops.length; right++) {
-    if (Number.isNaN(stops[right].x)) continue
+    if (Number.isNaN(stops[right].offset)) continue
     for (let i = left + 1; i < right; i++)
-      stops[i].x = stops[left].x + ((stops[right].x - stops[left].x) * (i - left)) / (right - left)
+      stops[i].offset =
+        stops[left].offset + ((stops[right].offset - stops[left].offset) * (i - left)) / (right - left)
     left = right
   }
   return (x, before = false) => {
-    let i = 0
-    while (i + 2 < stops.length && (before ? stops[i + 1].x < x : stops[i + 1].x <= x)) i++
+    if (before && x === stops[0].offset) return stops[0].value
+    const i = interval(stops, x)
     const a = stops[i],
       b = stops[i + 1]
-    if (a.x === b.x) return x < a.x || (x === a.x && before) ? a.y : b.y
-    return a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x)
+    if (a.offset === b.offset) return x < a.offset ? a.value : b.value
+    if (x === b.offset) return b.value
+    return a.value + ((b.value - a.value) * (x - a.offset)) / (b.offset - a.offset)
   }
 }
 
@@ -82,7 +106,7 @@ export function easing(input: string): EasingFunction {
   const stair = /^steps\(\s*(\d+)\s*(?:,\s*((?:jump-)?(?:start|end)|jump-both|jump-none)\s*)?\)$/.exec(name)
   if (stair) return steps(Number(stair[1]), stair[2])
   if (name.startsWith("linear(") && name.endsWith(")")) return linear(name.slice(7, -1))
-  const curve = /^cubic-bezier\((.*)\)$/.exec(name)
+  const curve = /^cubic-bezier\((.*)\)$/s.exec(name)
   if (curve) {
     const values = curve[1].split(",").map((s) => s.trim())
     if (values.length === 4 && values.every((v) => numeric.test(v) && Number.isFinite(Number(v))))

@@ -79,7 +79,7 @@ const iterations = /^(?:\d+|\d*\.\d+|infinite)$/
 const directions = /^(?:normal|alternate|reverse|alternate-reverse)$/
 const fills = /^(?:forwards|backwards|both|none)$/
 const easings =
-  /^(?:linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|(?:linear|steps|cubic-bezier)\(.*\))$/
+  /^(?:linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|(?:linear|steps|cubic-bezier)\(.*\))$/s
 const states = /^(?:paused|running)$/
 function ms(input: string) {
   return parseFloat(input) * (input.toLowerCase().endsWith("ms") ? 1 : 1000)

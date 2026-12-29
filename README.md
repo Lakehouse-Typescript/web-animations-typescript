@@ -1,6 +1,6 @@
-# Web Animations TypeScript — Sample CSS keyframes at any time
+# Web Animations TypeScript
 
-Sample Web Animations and CSS keyframes at explicit times. You control the clock from the first frame. Start at zero, jump to a specific time or advance in steps. The package runs in Node.js and accepts any target identity, including a string, an object or a DOM element.
+Set the clock to any point in a CSS animation and read the style at that instant. Use a string, a plain object or a DOM element as the target. The timeline runs in Node.js.
 
 Node.js 20+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/web-animations-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
@@ -16,7 +16,11 @@ npm test
 npm run demo
 ```
 
-The demo prints the beacon’s color, opacity and position every 250 ms. At one second the beacon reaches 160 px, then it travels back to its starting point.
+The demo samples the beacon every 250 ms. Compare 500 ms with 1,500 ms. Both rows show `translateX(80px)`, once on the way out and once on the way back.
+
+## Control the clock
+
+Pause the badge halfway through its animation. Advancing the clock by 300 ms leaves the badge at 500 ms. Reverse playback and advance another 100 ms to bring it back to 400 ms.
 
 ```ts
 import { Timeline } from "web-animations-typescript"
@@ -41,7 +45,7 @@ console.log(badge.currentTime) // 400
 
 ## Read CSS keyframes
 
-`parseKeyframes` collects named rules and merges repeated offsets in source order. Pass `media` and `supports` callbacks to select conditional rules for a viewport. `parseAnimations` reads a shorthand string or a record of computed CSS longhands. It returns one options object per named animation, with repeated timing lists resolved.
+Read a CSS rule with `parseKeyframes` and its animation shorthand with `parseAnimations`. At 500 ms, the marker reaches the middle keyframe at `20px`.
 
 ```js
 import { Timeline, parseAnimations, parseKeyframes } from "web-animations-typescript"
@@ -60,7 +64,10 @@ clock.seek(500)
 console.log(animation.sample().top) // 20px
 ```
 
-CSS timing functions apply between keyframes. An imperative `easing` option applies to the whole iteration. Set `easing` on an individual keyframe to control the segment that starts there.
+- `parseKeyframes` collects named rules and merges repeated offsets in source order. Pass `media` and `supports` callbacks to select conditional rules for a viewport.
+- `parseAnimations` accepts a shorthand string or computed CSS longhands. It resolves repeated timing lists and returns one options object per named animation.
+
+CSS timing functions apply between keyframes. In the TypeScript API, set `easing` on the animation for a whole iteration or on a keyframe for just the segment that follows it.
 
 ## Timeline and effects
 

@@ -1,5 +1,5 @@
 import { list } from "postcss"
-import { easing, type EasingFunction } from "./easing.js"
+import { easing, interval, type EasingFunction } from "./easing.js"
 import { clamp, color, fmt, mixColor, scalar, type SampleContext, type Style } from "./values.js"
 import { transform } from "./transform.js"
 
@@ -51,9 +51,15 @@ function indexed(input: PropertyIndexedKeyframes): Keyframe[] {
     })
 }
 export function normalizeKeyframes(input: Keyframes, defaultEasing = "linear"): ComputedKeyframe[] {
+  return prepare(input, defaultEasing).frames
+}
+function prepare(input: Keyframes, defaultEasing: string) {
   const frames: readonly Keyframe[] = Array.isArray(input)
     ? input
     : indexed(input as PropertyIndexedKeyframes)
+  // A CSS animation often shares the same long linear() curve across every
+  // keyframe. Parse each distinct curve once per effect, including validation.
+  const curves = new Map<string, EasingFunction>()
   let previous = 0
   const output = frames.map((frame, i) => {
     const offset = frame.offset == null ? null : Number(frame.offset)
@@ -67,7 +73,7 @@ export function normalizeKeyframes(input: Keyframes, defaultEasing = "linear"): 
       easing: frame.easing ?? defaultEasing,
       composite: frame.composite ?? "auto",
     }
-    easing(copy.easing)
+    if (!curves.has(copy.easing)) curves.set(copy.easing, easing(copy.easing))
     for (const [key, v] of Object.entries(frame)) {
       if (meta.has(key) || key === "__proto__" || v == null) continue
       copy[key] = String(v)
@@ -83,7 +89,7 @@ export function normalizeKeyframes(input: Keyframes, defaultEasing = "linear"): 
       output[j].computedOffset = start + ((end - start) * (j - left)) / (i - left)
     left = i
   }
-  return output
+  return { frames: output, curves }
 }
 const initial: Style = {
   opacity: "1",
@@ -166,11 +172,11 @@ interface Stop {
   value?: string
 }
 export function compile(input: Keyframes, defaultEasing = "linear") {
-  const frames = normalizeKeyframes(input, defaultEasing)
+  const { frames, curves } = prepare(input, defaultEasing)
   const tracks = new Map<string, Stop[]>()
-  const fallback = easing(defaultEasing)
+  const fallback = curves.get(defaultEasing) ?? easing(defaultEasing)
   for (const frame of frames) {
-    const ease = easing(frame.easing)
+    const ease = curves.get(frame.easing)!
     for (const [property, value] of Object.entries(frame)) {
       if (meta.has(property) || value === null || value === undefined) continue
       const name = propertyName(property)
@@ -189,8 +195,7 @@ export function compile(input: Keyframes, defaultEasing = "linear") {
   function sample(progress: number, before: boolean, base: Style = {}, context: SampleContext = {}) {
     const result: Record<string, string> = {}
     for (const [name, stops] of tracks) {
-      let i = 0
-      while (i + 2 < stops.length && stops[i + 1].offset <= progress) i++
+      const i = interval(stops, progress)
       const x = stops[i],
         y = stops[i + 1]
       const span = y.offset - x.offset

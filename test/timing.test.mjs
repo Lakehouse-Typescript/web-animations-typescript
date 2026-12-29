@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { easing, timingAt, Timeline } from "web-animations-typescript"
+import { easing, parseAnimations, timingAt, Timeline } from "web-animations-typescript"
 
 const close = (a, b, tolerance = 1e-7) => assert.ok(Math.abs(a - b) < tolerance, a + " is near " + b)
 const keyframes = { opacity: [0, 1] }
@@ -159,6 +159,54 @@ test("cubic curves, steps and linear stops support boundary-specific easing", ()
   close(ramp(0.875), 0.5)
   for (const value of ["steps(0)", "steps(1,jump-none)", "cubic-bezier(-1,0,0,0)", "linear(0)", "mystery"])
     assert.throws(() => easing(value), TypeError)
+})
+test("CSS linear stops accept leading percentages and hold their value across seeks", () => {
+  const [options] = parseAnimations("rise 1s linear(0% 25% 0,\n 75% 100% 1) both")
+  const t = new Timeline()
+  const bar = t.animate("bar", keyframes, options)
+  for (const [time, value] of [
+    [500, "0.5"],
+    [750, "1"],
+    [250, "0"],
+    [375, "0.25"],
+    [1000, "1"],
+  ]) {
+    t.seek(time)
+    assert.equal(bar.sample().opacity, value)
+  }
+  close(easing("linear(0, 40% .3, 1)")(0.25), 0.1875)
+  for (const invalid of ["0% .2 25%", ".5 .5", "0% 1% 2% .5", "50%", "1e999", "1e999% 1"])
+    assert.throws(() => easing("linear(0, " + invalid + ", 1)"), TypeError)
+})
+test("a delayed or reversed animation uses the final stop at an interior jump", () => {
+  const options = {
+    duration: 1000,
+    delay: 1000,
+    iterationStart: 0.5,
+    fill: "both",
+    easing: "linear(0, .2 50%, .6 50%, .8 50%, 1)",
+  }
+  assert.equal(timingAt(0, options).progress, 0.8)
+  assert.equal(timingAt(2000, { ...options, direction: "reverse" }).progress, 0.8)
+  const jump = easing("linear(0, .25 0%, .75 100%, 1)")
+  assert.equal(jump(0, true), 0)
+  assert.equal(jump(0), 0.25)
+  assert.equal(jump(1, true), 1)
+  assert.equal(jump(-0.25), 0)
+  assert.equal(jump(1.25), 1)
+})
+test("dense easing and property tracks agree during out-of-order seeks", () => {
+  const points = Array.from({ length: 1025 }, (_, i) => i % 2)
+  const ease = easing("linear(" + points.join(",") + ")")
+  const t = new Timeline()
+  const bar = t.animate("bar", { opacity: points }, { duration: 1024, fill: "both" })
+  for (let i = 0; i < 2048; i++) {
+    const time = ((i * 173) % 2048) / 2
+    t.seek(time)
+    const expected = 1 - Math.abs((time % 2) - 1)
+    assert.equal(Number(bar.sample().opacity), expected)
+    assert.equal(ease(time / 1024), expected)
+  }
 })
 test("nonfinite timeline changes and malformed options leave the clock intact", () => {
   const t = new Timeline()

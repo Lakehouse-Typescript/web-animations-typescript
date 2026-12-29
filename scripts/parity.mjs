@@ -32,6 +32,8 @@ for (const extra of [
   { easing: "ease-in-out" },
   { easing: "cubic-bezier(.7, .2, .25, .95)" },
   { easing: "linear(0, .8 50%, 1)" },
+  { easing: "linear(0% 25% 0, 75% 100% 1)" },
+  { easing: "linear(0, 50% .2, 50% .8, 1)", iterationStart: 0.5, delay: 40 },
   { easing: "steps(4, jump-none)" },
   { easing: "steps(5, jump-both)" },
   { easing: "steps(5, start)", delay: 40 },
