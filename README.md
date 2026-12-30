@@ -2,7 +2,7 @@
 
 Set the clock to any point in a CSS animation and read the style at that instant. Use a string, a plain object or a DOM element as the target. The timeline runs in Node.js.
 
-Node.js 20+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/web-animations-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 20+ · [Quick start](#quick-start) · [Next step](#check-the-direction-of-travel) · [Features](https://github.com/Lakehouse-Typescript/web-animations-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 <a id="try-it"></a>
 
@@ -92,6 +92,10 @@ Timing options include `delay`, `endDelay`, `duration`, `iterations` (including 
 Samples use kebab-case property names and CSS strings. Supply a base style to fill in keyframe endpoints. A sample context can resolve variables with `resolve(value, property)`, convert relative dimensions with `pixels(value, basis)`, and supply `width` and `height` for percentage translations.
 
 The interpolator handles numbers, absolute lengths, percentages, angles, premultiplied sRGB colors and compatible lists of transform functions. It preserves mixed percentage and pixel lengths as CSS calculations. For 2D transforms with different function lists, the interpolator uses matrix decomposition. Other values switch discretely at the midpoint. The embedding renderer owns layout, painting and event delivery.
+
+## Check the direction of travel
+
+Sample the beacon just before and after `500 ms`, then repeat around `1,500 ms`. The center positions match, but the neighboring samples move in opposite directions. [Compositor](https://github.com/Lakehouse-Typescript/compositor-typescript) shows how to keep selection aligned with a transformed layer.
 
 ## Verification
 
