@@ -47,7 +47,10 @@
     "test:package": "npm run build && node scripts/package.mjs",
     "demo": "npm run build && node examples/timeline.mjs",
     "format": "prettier --write src test scripts examples/*.mjs *.md package.json tsconfig.json",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "lint": "node scripts/lint.mjs",
+    "lint:folders": "node scripts/lint.mjs --folders",
+    "lint:code": "oxlint . --disable-nested-config --format unix"
   },
   "dependencies": {
     "color-name": ">=2",
@@ -56,6 +59,7 @@
   "devDependencies": {
     "@types/color-name": ">=2",
     "@types/node": ">=20",
+    "oxlint": ">=1.95.0",
     "playwright": ">=1.50",
     "prettier": ">=3",
     "typescript": ">=5.9"
