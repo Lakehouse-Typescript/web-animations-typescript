@@ -2,7 +2,7 @@
 
 Set the clock to any point in a CSS animation and read the style at that instant. Use a string, a plain object or a DOM element as the target. The timeline runs in Node.js.
 
-Node.js 20+ · [Quick start](#quick-start) · [Next step](#check-the-direction-of-travel) · [Features](https://github.com/Lakehouse-Typescript/web-animations-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 20+ · [Quick start](#quick-start) · [Install from source](#install-from-source) · [Next step](#check-the-direction-of-travel) · [Features](https://github.com/Lakehouse-Typescript/web-animations-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 <a id="try-it"></a>
 
@@ -96,6 +96,18 @@ The interpolator handles numbers, absolute lengths, percentages, angles, premult
 ## Check the direction of travel
 
 Sample the beacon just before and after `500 ms`, then repeat around `1,500 ms`. The center positions match, but the neighboring samples move in opposite directions. [Compositor](https://github.com/Lakehouse-Typescript/compositor-typescript) shows how to keep selection aligned with a transformed layer.
+
+## Install from source
+
+From the repository root, install this checkout in a temporary project. The last command imports `Timeline` from the archive and prints its name.
+
+```sh
+npm install
+app=$(mktemp -d)
+npm pack --silent --pack-destination "$app"
+npm --prefix "$app" install "$app"/*.tgz
+(cd "$app" && node --input-type=module -e "import { Timeline } from 'web-animations-typescript'; console.log(Timeline.name)")
+```
 
 ## Verification
 

@@ -12,13 +12,13 @@ function invalid(message: string) {
   error.name = "InvalidStateError"
   return error
 }
-export class KeyframeEffect<T> {
+export class KeyframeEffect<T, Target extends T = T> {
   #normalized: ReturnType<typeof normalizeTiming>
   #compiled: ReturnType<typeof compile>
   #easing: string
   readonly #animation: Animation<T>
   constructor(
-    readonly target: T,
+    readonly target: Target,
     input: Keyframes,
     options: AnimationOptions,
     animation: Animation<T>,
@@ -57,8 +57,8 @@ export class KeyframeEffect<T> {
     return computed.progress === null ? {} : this.#compiled.sample(computed.progress, before, base, context)
   }
 }
-export class Animation<T> {
-  readonly effect: KeyframeEffect<T>
+export class Animation<T, Target extends T = T> {
+  readonly effect: KeyframeEffect<T, Target>
   readonly animationName?: string
   readonly pending = false
   id: string
@@ -67,7 +67,7 @@ export class Animation<T> {
   #hold: number | null = null
   constructor(
     readonly timeline: Timeline<T>,
-    target: T,
+    target: Target,
     frames: Keyframes,
     options: AnimationOptions = {},
   ) {
@@ -207,8 +207,12 @@ export class Timeline<T = unknown> {
   advance(delta: number) {
     this.seek(this.#time + finite(delta))
   }
-  animate(target: T, frames: Keyframes, options: AnimationOptions | number = {}) {
-    const animation = new Animation(
+  animate<Target extends T>(
+    target: Target,
+    frames: Keyframes,
+    options: AnimationOptions | number = {},
+  ) {
+    const animation = new Animation<T, Target>(
       this,
       target,
       frames,
@@ -225,6 +229,9 @@ export class Timeline<T = unknown> {
     }
     this.#invalidate()
   }
+  /** Passing undefined selects every target on the timeline. */
+  getAnimations<Target extends T>(target: Target): Animation<T, undefined extends Target ? T : Target>[]
+  getAnimations(target?: T): Animation<T>[]
   getAnimations(target?: T) {
     return [...this.#animations].filter(
       (a) =>
