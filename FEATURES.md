@@ -1,5 +1,7 @@
 # Web Animations TypeScript features
 
+[Project overview](README.md) · [Quick start](README.md#quick-start)
+
 [Run the beacon demo](README.md#quick-start) with `npm run demo`. The [timeline example](examples/timeline.mjs) samples nine points in a two-second trip. Compare the positions at 500 ms and 1,500 ms to see the beacon pass the same point in opposite directions.
 
 ## Set the timing

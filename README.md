@@ -2,7 +2,7 @@
 
 Set the clock to any point in a CSS animation and read the style at that instant. Use a string, a plain object or a DOM element as the target. The timeline runs in Node.js.
 
-Node.js 20+ · [Quick start](#quick-start) · [Install from source](#install-from-source) · [Next step](#check-the-direction-of-travel) · [Features](https://github.com/Lakehouse-Typescript/web-animations-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 20+ · [Quick start](#quick-start) · [Install from source](#install-from-source) · [Check the direction of travel](#check-the-direction-of-travel) · [Features](https://github.com/Lakehouse-Typescript/web-animations-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 <a id="try-it"></a>
 
@@ -99,7 +99,7 @@ Sample the beacon just before and after `500 ms`, then repeat around `1,500 ms`.
 
 ## Install from source
 
-From the repository root, install this checkout in a temporary project. The last command imports `Timeline` from the archive and prints its name.
+Run these commands from the repository root to test the package in a temporary project. The final command prints `Timeline`, confirming that the installed package exports it.
 
 ```sh
 npm install
