@@ -1,4 +1,4 @@
-# Web Animations TypeScript
+# Web Animations TypeScript - Inspect CSS keyframes at any point in time
 
 Set the clock to any point in a CSS animation and read the style at that instant. Use a string, a plain object or a DOM element as the target. The timeline runs in Node.js.
 
